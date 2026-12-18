@@ -27,17 +27,15 @@ public class ProgramacionParalela {
      * @param args the command line arguments
      * @throws java.lang.InterruptedException
      */
-    static double montoTotal = 0;
-    static String ticket = "";
-    static int cantidad = 0;
     static int bonos = 0;
     static ArrayList<ArrayList<Producto>> anaqueles;
 
-    public static synchronized void sumarMonto(double monto) {
+    /*public static synchronized void sumarMonto(double monto) {
         montoTotal += monto;
     }
+    */
 
-    public static Runnable iniciarTienda = () -> {
+    /**public static Runnable iniciarTienda = () -> {
         while (true) {
             System.out.println("1 Jabones\n2 Lacteos\n3 Botanas\n4 Refrescos y Licores");
             System.out.println("[1-4] Seleccionar categoría 6 salir");
@@ -58,10 +56,10 @@ public class ProgramacionParalela {
                         System.out.println("[1-4] Seleccionar tamaño");
                         int opc3 = Lecturas.entero(null);
                         if (opc3 != 6) {
-                            System.out.println("Cuantos productos vas a comprar");
+                            System.out.println("¿Cuantos productos vas a comprar?");
                             cantidad = Lecturas.entero(null);
                             Thread hilo1 = new Thread(() -> {
-                                ticket += cantidad + " " + anaquel.get(opc2 - 1).nombre + " "
+                                ticket += "- "+cantidad + " " + anaquel.get(opc2 - 1).nombre + " "
                                         + anaquel.get(opc2 - 1).precios[opc3 - 1] + "\n";
                             });
                             hilo1.start();
@@ -114,7 +112,7 @@ public class ProgramacionParalela {
         } catch (InterruptedException e) {
             System.out.println(e);
         }
-    };
+    };**/
 
     public static void main(String[] args) throws InterruptedException {
         String Tamanos[] = new String[] {
@@ -176,24 +174,31 @@ public class ProgramacionParalela {
         anaqueles.add(Botanas);
         anaqueles.add(RefrescosYlicores);
         System.out.println("Bienvenido al sistema de compra de Productos.");
-        Thread hiloGral = new Thread(iniciarTienda);
+        IniciarTienda tienda=new IniciarTienda(bonos,0);
+        Thread hiloGral = new Thread(tienda);
         hiloGral.start();
         hiloGral.join();
+        bonos=tienda.bonos;
         Thread hilo5 = new Thread(() -> {
             System.out.println("¿Quieres usar tus bonos para una siguente compra? (0 para si, 1 para no)");
             int opc4 = Lecturas.entero(null);
             if (opc4 == 0) {
-                int montoOriginal = montoTotal;
-                montoTotal -= bonos;
-                bonos -= montoOriginal;
-                if (montoTotal < 0) {
-                    montoTotal = 0;
+                IniciarTienda tienda1=new IniciarTienda(bonos,0-bonos);
+                Thread hiloGral1=new Thread(tienda1);
+                hiloGral1.start();
+                try {
+                    hiloGral1.join();
+                } catch (InterruptedException e) {
+                    System.out.println(e);
                 }
+                double montoOriginal = tienda1.montoTotal;
+                tienda1.montoTotal -= bonos;
+                bonos -= montoOriginal;
                 if (bonos < 0) {
                     bonos = 0;
                 }
             }
-            new Thread(iniciarTienda).start();
+            //System.out.println("Monto original: " + montoTotal);
         });
         hilo5.start();
         // hilo4.join();
